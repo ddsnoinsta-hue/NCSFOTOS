@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vistor · Inspeção de Segurança do Trabalho com IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-900:#0A2540;
+    --navy-800:#0F2E52;
+    --navy-700:#153b66;
+    --blue-500:#2F6FED;
+    --blue-100:#EAF1FF;
+    --white:#FFFFFF;
+    --gray-50:#F7F9FC;
+    --gray-100:#EEF2F7;
+    --gray-300:#D7DEE8;
+    --gray-500:#7C8AA0;
+    --gray-700:#465268;
+    --ink:#0E1B2C;
+    --red:#DC2626;
+    --red-bg:#FDECEC;
+    --amber:#B7791F;
+    --amber-bg:#FFF6E6;
+    --green:#178A4C;
+    --green-bg:#E9F8EF;
+    --safety-yellow:#F5B400;
+    --safety-yellow-dark:#C68E00;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow-card: 0 1px 2px rgba(10,37,64,0.04), 0 8px 24px rgba(10,37,64,0.06);
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--gray-50);
+    color:var(--ink);
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{font-family:'Manrope',sans-serif;}
+
+  .app{
+    max-width:720px;
+    margin:0 auto;
+    padding:0 20px 80px;
+  }
+
+  /* Hazard stripe divider — signature motif */
+  .hazard-stripe{
+    height:9px;
+    width:100%;
+    background:repeating-linear-gradient(
+      -45deg,
+      var(--safety-yellow) 0 16px,
+      var(--navy-900) 16px 32px
+    );
+  }
+  .hazard-stripe.thin{height:6px;}
+
+  /* Hero */
+  .hero{
+    background:linear-gradient(180deg,var(--navy-900) 0%, var(--navy-800) 100%);
+    margin:0 -20px 20px;
+    padding:22px 20px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-inner{
+    max-width:680px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding-bottom:18px;
+  }
+  .hero-copy{flex:1;min-width:0;}
+  .hero-eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:11.5px;
+    font-weight:700;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    color:var(--safety-yellow);
+    margin-bottom:8px;
+  }
+  .hero-copy h1{
+    color:#fff;
+    font-size:22px;
+    font-weight:800;
+    line-height:1.25;
+    margin:0 0 6px;
+    letter-spacing:-0.01em;
+  }
+  .hero-copy p{
+    color:#B9C6DA;
+    font-size:13px;
+    line-height:1.5;
+    margin:0;
+    max-width:320px;
+  }
+  .hero-illus{flex:none;width:104px;height:104px;}
+
+  /* PPE icon strip */
+  .ppe-strip{
+    display:flex;
+    justify-content:space-between;
+    gap:6px;
+    padding:14px 4px 4px;
+    border-top:1px dashed var(--gray-300);
+    margin-top:16px;
+  }
+  .ppe-item{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    flex:1;
+  }
+  .ppe-item svg{color:var(--navy-800);}
+  .ppe-item span{
+    font-size:10.5px;
+    font-weight:600;
+    color:var(--gray-500);
+    text-align:center;
+  }
+
+  /* Header */
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:28px;
+  }
+  .logo-mark{
+    width:42px;height:42px;
+    border-radius:12px;
+    background:linear-gradient(160deg,var(--navy-800),var(--navy-900));
+    display:flex;align-items:center;justify-content:center;
+    flex:none;
+    box-shadow:0 6px 16px rgba(10,37,64,0.25);
+  }
+  .brand-text .title{
+    font-weight:800;
+    font-size:19px;
+    color:var(--navy-900);
+    letter-spacing:-0.01em;
+  }
+  .brand-text .subtitle{
+    font-size:12.5px;
+    color:var(--gray-500);
+    font-weight:500;
+  }
+
+  /* Cards */
+  .card{
+    background:var(--white);
+    border:1px solid var(--gray-100);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-card);
+    padding:22px;
+    margin-bottom:18px;
+  }
+
+  .step-label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--blue-500);
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    margin-bottom:14px;
+  }
+  .step-label .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--blue-500);
+  }
+
+  /* Upload zone */
+  .dropzone{
+    border:1.5px dashed var(--gray-300);
+    border-radius:var(--radius-md);
+    background:var(--gray-50);
+    padding:32px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .dropzone:hover, .dropzone.drag{
+    border-color:var(--blue-500);
+    background:var(--blue-100);
+  }
+  .dropzone svg{color:var(--navy-800);}
+  .dropzone .dz-title{
+    font-weight:700;
+    font-size:15px;
+    color:var(--navy-900);
+    margin-top:12px;
+  }
+  .dropzone .dz-sub{
+    font-size:13px;
+    color:var(--gray-500);
+    margin-top:4px;
+  }
+  input[type=file]{display:none;}
+
+  .preview-wrap{
+    position:relative;
+    border-radius:var(--radius-md);
+    overflow:hidden;
+    border:1px solid var(--gray-100);
+  }
+  .preview-wrap img{
+    display:block;
+    width:100%;
+    max-height:360px;
+    object-fit:cover;
+  }
+  .preview-remove{
+    position:absolute;
+    top:10px;right:10px;
+    background:rgba(10,37,64,0.75);
+    color:#fff;
+    border:none;
+    border-radius:999px;
+    width:32px;height:32px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    backdrop-filter:blur(4px);
+  }
+
+  .btn{
+    width:100%;
+    border:none;
+    border-radius:var(--radius-sm);
+    padding:15px 18px;
+    font-size:15px;
+    font-weight:700;
+    font-family:'Inter',sans-serif;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    transition:transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{transform:scale(0.98);}
+  .btn-primary{
+    background:var(--navy-900);
+    color:#fff;
+    margin-top:16px;
+  }
+  .btn-primary:disabled{
+    opacity:.45;
+    cursor:not-allowed;
+  }
+  .btn-primary:not(:disabled):hover{background:var(--navy-800);}
+
+  /* Disclaimer */
+  .disclaimer{
+    display:flex;
+    gap:12px;
+    background:var(--blue-100);
+    border:1px solid #cfe0fb;
+    border-radius:var(--radius-md);
+    padding:16px;
+    font-size:13px;
+    line-height:1.55;
+    color:var(--navy-800);
+  }
+  .disclaimer svg{flex:none;margin-top:1px;color:var(--blue-500);}
+
+  /* Loading */
+  .loading{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    padding:30px 10px;
+    color:var(--gray-700);
+  }
+  .spinner{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:3px solid var(--gray-100);
+    border-top-color:var(--blue-500);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loading .msg{font-size:13.5px;font-weight:600;}
+
+  /* Summary bar (signature element) */
+  .summary{
+    display:flex;
+    border-radius:var(--radius-lg);
+    overflow:hidden;
+    background:var(--navy-900);
+    color:#fff;
+    box-shadow:var(--shadow-card);
+    margin-bottom:18px;
+  }
+  .summary-main{
+    flex:1;
+    padding:20px 22px;
+  }
+  .summary-main .label{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:#9db4d6;
+    font-weight:700;
+  }
+  .summary-main .count{
+    font-family:'Manrope',sans-serif;
+    font-size:32px;
+    font-weight:800;
+    margin-top:2px;
+  }
+  .summary-bars{
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:8px;
+    padding:16px 20px;
+    border-left:1px solid rgba(255,255,255,0.12);
+    min-width:150px;
+  }
+  .sbar-row{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12.5px;
+    font-weight:600;
+  }
+  .sbar-swatch{width:9px;height:9px;border-radius:3px;flex:none;}
+
+  /* Result cards */
+  .result-card{
+    border-radius:var(--radius-lg);
+    background:var(--white);
+    border:1px solid var(--gray-100);
+    box-shadow:var(--shadow-card);
+    margin-bottom:14px;
+    overflow:hidden;
+    border-left:5px solid var(--gray-300);
+  }
+  .result-card.sev-alta{
+    border-left:5px solid var(--red);
+  }
+  .result-card.sev-media{
+    border-left:5px solid var(--amber);
+  }
+  .result-card.sev-baixa{
+    border-left:5px solid var(--green);
+  }
+  .result-head{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    padding:18px 20px 14px;
+  }
+  .result-head .rtitle{
+    font-weight:700;
+    font-size:15.5px;
+    color:var(--navy-900);
+    line-height:1.35;
+  }
+  .badge{
+    flex:none;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:700;
+    padding:5px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+  .badge-alta{background:var(--red-bg);color:var(--red);}
+  .badge-media{background:var(--amber-bg);color:var(--amber);}
+  .badge-baixa{background:var(--green-bg);color:var(--green);}
+
+  .result-body{
+    padding:0 20px 20px;
+    display:grid;
+    gap:14px;
+  }
+  .field .flabel{
+    font-size:11.5px;
+    font-weight:700;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--gray-500);
+    margin-bottom:4px;
+  }
+  .field .fvalue{
+    font-size:14px;
+    line-height:1.55;
+    color:var(--gray-700);
+  }
+  .norma-pill{
+    display:inline-block;
+    font-size:12.5px;
+    font-weight:700;
+    color:var(--navy-800);
+    background:var(--gray-100);
+    padding:4px 10px;
+    border-radius:8px;
+  }
+
+  .empty-state{
+    text-align:center;
+    padding:34px 20px;
+  }
+  .empty-state svg{color:var(--green);}
+  .empty-state .etitle{
+    font-weight:700;
+    font-size:16px;
+    color:var(--navy-900);
+    margin:14px 0 6px;
+  }
+  .empty-state .etext{
+    font-size:13.5px;
+    color:var(--gray-500);
+    line-height:1.55;
+    max-width:420px;
+    margin:0 auto;
+  }
+
+  .error-box{
+    background:var(--red-bg);
+    color:var(--red);
+    border-radius:var(--radius-md);
+    padding:14px 16px;
+    font-size:13.5px;
+    font-weight:600;
+  }
+
+  .reset-link{
+    display:block;
+    text-align:center;
+    margin-top:6px;
+    font-size:13.5px;
+    font-weight:700;
+    color:var(--blue-500);
+    background:none;
+    border:none;
+    cursor:pointer;
+  }
+
+  @media (max-width:480px){
+    .app{padding:18px 14px 60px;}
+    .summary{flex-direction:column;}
+    .summary-bars{border-left:none;border-top:1px solid rgba(255,255,255,0.12);}
+  }
+</style>
+</head>
+<body>
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-eyebrow">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><path d="M12 2L4 5v6c0 5.2 3.4 9.9 8 11 4.6-1.1 8-5.8 8-11V5l-8-3z" fill="currentColor"/></svg>
+        Vistor · SST
+      </div>
+      <h1>Inspeção de segurança com IA</h1>
+      <p>Envie uma foto do ambiente de trabalho e identifique riscos à luz das Normas Regulamentadoras.</p>
+    </div>
+    <svg class="hero-illus" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- skyline -->
+      <rect x="4" y="52" width="16" height="40" rx="2" fill="#12335A"/>
+      <rect x="24" y="40" width="14" height="52" rx="2" fill="#0F2E52"/>
+      <!-- crane -->
+      <path d="M46 92V34" stroke="#3A5A82" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46 34h34" stroke="#3A5A82" stroke-width="3" stroke-linecap="round"/>
+      <path d="M46 44l14-10" stroke="#3A5A82" stroke-width="3" stroke-linecap="round"/>
+      <path d="M80 34v10" stroke="#3A5A82" stroke-width="3" stroke-linecap="round"/>
+      <!-- ground -->
+      <rect x="0" y="92" width="120" height="4" fill="#1A3E68"/>
+      <!-- worker body -->
+      <circle cx="66" cy="70" r="8" fill="#F0C29B"/>
+      <path d="M58 70a8 8 0 0116 0" fill="none"/>
+      <!-- hard hat -->
+      <path d="M57 68a9 9 0 0118 0z" fill="var(--safety-yellow)"/>
+      <rect x="56" y="67" width="20" height="3" rx="1.5" fill="var(--safety-yellow-dark)"/>
+      <!-- vest -->
+      <path d="M56 78h20l-3 22H59z" fill="#1F4C82"/>
+      <path d="M60 78l3 20M72 78l-3 20" stroke="var(--safety-yellow)" stroke-width="2.4"/>
+      <!-- legs -->
+      <rect x="58" y="98" width="6" height="14" rx="2" fill="#28344A"/>
+      <rect x="68" y="98" width="6" height="14" rx="2" fill="#28344A"/>
+      <!-- clipboard arm -->
+      <rect x="78" y="80" width="12" height="15" rx="1.5" fill="#EAF1FF" stroke="#9db4d6" stroke-width="1"/>
+      <path d="M80 84h8M80 88h8M80 92h5" stroke="#3A5A82" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M76 82l4-4" stroke="#F0C29B" stroke-width="4" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="hazard-stripe"></div>
+</div>
+
+<div class="app">
+
+  <!-- Upload card -->
+  <div class="card" id="uploadCard">
+    <div class="step-label"><span class="dot"></span>1. Enviar fotografia</div>
+
+    <div id="dropzone" class="dropzone">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+        <path d="M4 8.5a2 2 0 012-2h1.2l1-1.6A1.5 1.5 0 019.5 4h5a1.5 1.5 0 011.3.8l1 1.7H18a2 2 0 012 2V17a2 2 0 01-2 2H6a2 2 0 01-2-2V8.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <circle cx="12" cy="12.5" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+      </svg>
+      <div class="dz-title">Toque para enviar uma foto</div>
+      <div class="dz-sub">JPG, PNG ou WEBP</div>
+    </div>
+
+    <div id="previewWrap" class="preview-wrap" style="display:none;">
+      <img id="previewImg" alt="Foto enviada para análise">
+      <button class="preview-remove" id="removeBtn" title="Remover foto">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp">
+
+    <button class="btn btn-primary" id="analyzeBtn" disabled>
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2M6.3 6.3L4.9 4.9M17.7 6.3l1.4-1.4M6.3 17.7l-1.4 1.4M17.7 17.7l1.4 1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/></svg>
+      Analisar imagem
+    </button>
+
+    <div class="ppe-strip">
+      <div class="ppe-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 13a8 8 0 0116 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="3" y="13" width="18" height="3" rx="1.2" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Capacete</span>
+      </div>
+      <div class="ppe-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M6 4l6 2 6-2v5c0 6-3 9-6 11-3-2-6-5-6-11V4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>Colete</span>
+      </div>
+      <div class="ppe-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" stroke="currentColor" stroke-width="1.7"/></svg>
+        <span>Óculos</span>
+      </div>
+      <div class="ppe-item">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2l9 4v5c0 5.4-3.8 9.9-9 11-5.2-1.1-9-5.6-9-11V6l9-4z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+        <span>Proteção</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="disclaimer">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M12 8v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
+    <div>A análise é baseada exclusivamente no conteúdo visível da fotografia e utiliza Inteligência Artificial para identificar possíveis não conformidades. O resultado não substitui uma inspeção presencial realizada por um Engenheiro ou Técnico de Segurança do Trabalho.</div>
+  </div>
+
+  <!-- Results -->
+  <div id="resultsArea"></div>
+
+  <div class="hazard-stripe thin" style="border-radius:6px;margin-top:26px;opacity:.85;"></div>
+  <div style="text-align:center;font-size:11.5px;color:var(--gray-500);font-weight:600;margin-top:10px;">
+    Segurança em primeiro lugar · Vistor SST
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const previewWrap = document.getElementById('previewWrap');
+  const previewImg = document.getElementById('previewImg');
+  const removeBtn = document.getElementById('removeBtn');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const resultsArea = document.getElementById('resultsArea');
+
+  let currentBase64 = null;
+  let currentMediaType = null;
+
+  dropzone.addEventListener('click', () => fileInput.click());
+  dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('drag'); });
+  dropzone.addEventListener('dragleave', () => dropzone.classList.remove('drag'));
+  dropzone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropzone.classList.remove('drag');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+  });
+
+  fileInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  removeBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    resetUpload();
+  });
+
+  function resetUpload(){
+    currentBase64 = null;
+    currentMediaType = null;
+    fileInput.value = '';
+    previewWrap.style.display = 'none';
+    dropzone.style.display = 'block';
+    analyzeBtn.disabled = true;
+    resultsArea.innerHTML = '';
+  }
+
+  function handleFile(file){
+    const allowed = ['image/jpeg','image/png','image/webp'];
+    if (!allowed.includes(file.type)) {
+      resultsArea.innerHTML = '<div class="error-box">Formato não suportado. Envie um arquivo JPG, PNG ou WEBP.</div>';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      currentBase64 = dataUrl.split(',')[1];
+      currentMediaType = file.type;
+      previewImg.src = dataUrl;
+      previewWrap.style.display = 'block';
+      dropzone.style.display = 'none';
+      analyzeBtn.disabled = false;
+      resultsArea.innerHTML = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  analyzeBtn.addEventListener('click', analyzeImage);
+
+  const SYSTEM_PROMPT = `Você é um Técnico de Segurança do Trabalho experiente, especialista nas Normas Regulamentadoras (NRs) do Ministério do Trabalho e Emprego do Brasil.
+
+Analise exclusivamente o conteúdo visível na fotografia enviada e identifique possíveis não conformidades relacionadas às NRs vigentes (por exemplo: NR-6 EPI, NR-10 eletricidade, NR-12 máquinas e equipamentos, NR-17 ergonomia, NR-18 construção civil, NR-23 proteção contra incêndios, NR-24 condições sanitárias, NR-35 trabalho em altura, entre outras aplicáveis).
+
+Responda APENAS com um objeto JSON válido, sem nenhum texto antes ou depois, sem markdown, sem crases, seguindo exatamente este formato:
+
+{
+  "nao_conformidades": [
+    {
+      "item": "Descrição objetiva do problema identificado",
+      "norma": "NR-XX - Nome da norma",
+      "gravidade": "alta" | "media" | "baixa",
+      "justificativa": "Por que isso representa um risco",
+      "recomendacao": "Ação corretiva sugerida"
+    }
+  ]
+}
+
+Se nenhuma irregularidade visível for identificada, retorne: {"nao_conformidades": []}
+Baseie-se apenas no que é visualmente identificável na imagem. Não invente detalhes que não podem ser vistos.`;
+
+  async function analyzeImage(){
+    if (!currentBase64) return;
+
+    analyzeBtn.disabled = true;
+    resultsArea.innerHTML = `
+      <div class="card">
+        <div class="loading">
+          <div class="spinner"></div>
+          <div class="msg">Analisando a imagem com IA…</div>
+        </div>
+      </div>`;
+
+    try {
+      const response = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-6",
+          max_tokens: 1000,
+          system: SYSTEM_PROMPT,
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "image",
+                  source: {
+                    type: "base64",
+                    media_type: currentMediaType,
+                    data: currentBase64
+                  }
+                },
+                {
+                  type: "text",
+                  text: "Analise esta fotografia de um ambiente de trabalho e identifique possíveis não conformidades com as Normas Regulamentadoras. Responda apenas com o JSON no formato solicitado."
+                }
+              ]
+            }
+          ]
+        })
+      });
+
+      const data = await response.json();
+      const textBlock = (data.content || []).find(b => b.type === 'text');
+      if (!textBlock) throw new Error('Resposta inesperada da IA.');
+
+      let clean = textBlock.text.trim().replace(/^```json/i,'').replace(/^```/,'').replace(/```$/,'').trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch(e) {
+        const match = clean.match(/\{[\s\S]*\}/);
+        if (match) parsed = JSON.parse(match[0]);
+        else throw new Error('Não foi possível interpretar a resposta da IA.');
+      }
+
+      renderResults(parsed.nao_conformidades || []);
+    } catch (err) {
+      resultsArea.innerHTML = `<div class="error-box">Não foi possível concluir a análise. ${escapeHtml(err.message || '')}</div>`;
+    } finally {
+      analyzeBtn.disabled = false;
+    }
+  }
+
+  function severityMeta(g){
+    g = (g||'').toLowerCase();
+    if (g.startsWith('alta')) return {label:'Alta', cls:'badge-alta', dot:'#DC2626', emoji:'🔴'};
+    if (g.startsWith('med')) return {label:'Média', cls:'badge-media', dot:'#B7791F', emoji:'🟡'};
+    return {label:'Baixa', cls:'badge-baixa', dot:'#178A4C', emoji:'🟢'};
+  }
+
+  function renderResults(items){
+    if (!items.length) {
+      resultsArea.innerHTML = `
+        <div class="result-card">
+          <div class="empty-state">
+            <svg width="46" height="46" viewBox="0 0 24 24" fill="none"><path d="M4 12.5a8 8 0 0116 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><rect x="3" y="12.5" width="18" height="3" rx="1.2" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 16.7l1.8 1.8L15 15" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div class="etitle">Nenhuma não conformidade evidente identificada</div>
+            <div class="etext">A análise é apenas visual e não substitui uma inspeção técnica realizada por um profissional habilitado.</div>
+          </div>
+        </div>
+        <button class="reset-link" onclick="location.reload()">Analisar outra imagem</button>`;
+      return;
+    }
+
+    const counts = {alta:0, media:0, baixa:0};
+    items.forEach(i => {
+      const g = (i.gravidade||'').toLowerCase();
+      if (g.startsWith('alta')) counts.alta++;
+      else if (g.startsWith('med')) counts.media++;
+      else counts.baixa++;
+    });
+
+    let html = `
+      <div class="summary">
+        <div class="summary-main">
+          <div class="label">Não conformidades encontradas</div>
+          <div class="count">${items.length}</div>
+        </div>
+        <div class="summary-bars">
+          <div class="sbar-row"><span class="sbar-swatch" style="background:#F87171"></span>${counts.alta} alta${counts.alta!==1?'s':''}</div>
+          <div class="sbar-row"><span class="sbar-swatch" style="background:#FBBF24"></span>${counts.media} média${counts.media!==1?'s':''}</div>
+          <div class="sbar-row"><span class="sbar-swatch" style="background:#4ADE80"></span>${counts.baixa} baixa${counts.baixa!==1?'s':''}</div>
+        </div>
+      </div>`;
+
+    items.forEach(i => {
+      const sev = severityMeta(i.gravidade);
+      const sevClass = sev.label === 'Alta' ? 'sev-alta' : (sev.label === 'Média' ? 'sev-media' : 'sev-baixa');
+      html += `
+        <div class="result-card ${sevClass}">
+          <div class="result-head">
+            <div class="rtitle">${escapeHtml(i.item || 'Não conformidade identificada')}</div>
+            <span class="badge ${sev.cls}">${sev.emoji} ${sev.label}</span>
+          </div>
+          <div class="result-body">
+            <div class="field">
+              <div class="flabel">Norma relacionada</div>
+              <div class="fvalue"><span class="norma-pill">${escapeHtml(i.norma || 'Não especificada')}</span></div>
+            </div>
+            <div class="field">
+              <div class="flabel">Justificativa</div>
+              <div class="fvalue">${escapeHtml(i.justificativa || '—')}</div>
+            </div>
+            <div class="field">
+              <div class="flabel">Recomendação</div>
+              <div class="fvalue">${escapeHtml(i.recomendacao || '—')}</div>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    html += `<button class="reset-link" onclick="location.reload()">Analisar outra imagem</button>`;
+    resultsArea.innerHTML = html;
+  }
+
+  function escapeHtml(str){
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+})();
+</script>
+</body>
+</html>
